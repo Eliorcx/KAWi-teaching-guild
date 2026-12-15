@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101020">
+    <title>KAWI Study Guild</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div id="splash" class="splash">
+    <div class="splash-logo" id="splashLogo"></div>
+    <p>STUDY GUILD</p>
+</div>
+
+<div id="authPage" class="auth-page hidden">
+    <div class="auth-card">
+        <h1>KAWI</h1>
+        <p class="subtitle">Your personal learning space</p>
+
+        <div id="registerForm">
+            <h2>Create account</h2>
+            <input id="registerName" placeholder="Full name">
+            <input id="registerEmail" type="email" placeholder="Email address">
+            <input id="registerPassword" type="password" placeholder="Password">
+            <input id="registerConfirm" type="password" placeholder="Confirm password">
+            <button onclick="register()">Create account</button>
+            <p>Already registered? <a onclick="showLogin()">Login</a></p>
+        </div>
+
+        <div id="loginForm" class="hidden">
+            <h2>Welcome back</h2>
+            <input id="loginEmail" type="email" placeholder="Email address">
+            <input id="loginPassword" type="password" placeholder="Password">
+            <button onclick="login()">Login</button>
+            <p>New to KAWI? <a onclick="showRegister()">Create account</a></p>
+        </div>
+
+        <p id="authMessage" class="message"></p>
+    </div>
+</div>
+
+<div id="categoryPage" class="page hidden">
+    <div class="auth-card">
+        <h2>What would you like to learn?</h2>
+        <p>Choose your learning category.</p>
+        <select id="categorySelect">
+            <option>General Learning</option>
+            <option>JAMB</option>
+            <option>WAEC</option>
+            <option>NECO</option>
+            <option>BECE</option>
+            <option>University</option>
+            <option>Mathematics</option>
+        </select>
+        <input id="categoryTopic" placeholder="What topic interests you?">
+        <button onclick="saveCategory()">Continue</button>
+    </div>
+</div>
+
+<div id="appPage" class="app-page hidden">
+
+    <header class="topbar">
+        <button class="menu-button" onclick="toggleMenu()">K</button>
+        <div class="brand">KAWI <span>STUDY GUILD</span></div>
+        <button class="logout-button" onclick="logout()">Logout</button>
+    </header>
+
+    <nav id="navigation" class="navigation hidden">
+        <button onclick="showSection('mainSection')">Main Menu</button>
+        <button onclick="showSection('questionSection')">Question Section</button>
+        <button onclick="showSection('categorySection')">Change Category</button>
+        <button onclick="showSection('dashboardSection')">Dashboard</button>
+        <button onclick="showSection('manualSection')">Manual</button>
+        <button onclick="showSection('premiumSection')">Premium</button>
+        <button onclick="showSection('themeSection')">Theme</button>
+        <button onclick="newChat()">New Chat</button>
+    </nav>
+
+    <main>
+
+        <section id="mainSection" class="content-section">
+            <div class="welcome">
+                <span class="small-label">YOUR LEARNING SPACE</span>
+                <h1>Hello, <span id="studentName">Student</span>.</h1>
+                <p>Hello, I'm your teacher for today. What shall we learn?</p>
+                <span class="category-tag" id="currentCategory">General Learning</span>
+            </div>
+
+            <div id="chatMessages" class="chat-messages"></div>
+
+            <div class="composer">
+                <label for="imageInput" class="upload-button">+</label>
+                <input type="file" id="imageInput" accept="image/*" hidden>
+                <input id="chatInput" placeholder="Ask your teacher anything...">
+                <button id="sendButton" onclick="sendMessage()">Send</button>
+            </div>
+
+            <div class="composer-options">
+                <button onclick="newChat()">New chat</button>
+                <span id="quotaText">15 free AI responses</span>
+            </div>
+        </section>
+
+        <section id="questionSection" class="content-section hidden">
+            <div class="section-heading">
+                <span class="small-label">PRACTICE AREA</span>
+                <h1>Question Section</h1>
+                <p>Practise one question at a time and earn points.</p>
+            </div>
+
+            <input id="questionTopic" placeholder="Enter a topic">
+            <button onclick="generateQuestion()">Generate question</button>
+
+            <div id="questionCard" class="question-card hidden">
+                <h3 id="questionText"></h3>
+                <div id="questionOptions"></div>
+                <button onclick="submitAnswer()">Submit answer</button>
+                <p id="questionFeedback"></p>
+                <button id="nextQuestion" class="hidden" onclick="generateQuestion()">Next question</button>
+            </div>
+        </section>
+
+        <section id="categorySection" class="content-section hidden">
+            <div class="section-heading">
+                <h1>Change Category</h1>
+                <p>Choose what you want your teacher to focus on.</p>
+            </div>
+            <select id="newCategory">
+                <option>General Learning</option>
+                <option>JAMB</option>
+                <option>WAEC</option>
+                <option>NECO</option>
+                <option>BECE</option>
+                <option>University</option>
+                <option>Mathematics</option>
+            </select>
+            <button onclick="updateCategory()">Save category</button>
+        </section>
+
+        <section id="dashboardSection" class="content-section hidden">
+            <div class="section-heading">
+                <span class="small-label">YOUR PROGRESS</span>
+                <h1>Dashboard</h1>
+            </div>
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <span>Student</span>
+                    <h2 id="dashName">Student</h2>
+                </div>
+                <div class="stat-card">
+                    <span>Points</span>
+                    <h2 id="dashPoints">0</h2>
+                </div>
+                <div class="stat-card">
+                    <span>Category</span>
+                    <h2 id="dashCategory">General Learning</h2>
+                </div>
+                <div class="stat-card">
+                    <span>Questions answered</span>
+                    <h2 id="dashAnswered">0</h2>
+                </div>
+            </div>
+        </section>
+
+        <section id="manualSection" class="content-section hidden">
+            <div class="section-heading">
+                <span class="small-label">STUDY MATERIAL</span>
+                <h1>Study Manual</h1>
+                <p>Generate a structured guide for your chosen topic.</p>
+            </div>
+            <input id="manualTopic" placeholder="Enter your topic">
+            <button onclick="generateManual()">Create manual</button>
+            <article id="manualOutput" class="manual-output"></article>
+        </section>
+
+        <section id="premiumSection" class="content-section hidden">
+            <div class="section-heading">
+                <span class="small-label">KAWI PREMIUM</span>
+                <h1>Learn without limits.</h1>
+                <p>Unlock more ways to learn with KAWI.</p>
+            </div>
+
+            <div class="premium-benefits">
+                <p>✓ Unlimited AI learning</p>
+                <p>✓ Unlimited image understanding</p>
+                <p>✓ Unlimited study manuals</p>
+                <p>✓ Unlimited practice questions</p>
+                <p>✓ Voice tutor access</p>
+            </div>
+
+            <div class="premium-grid">
+                <button onclick="premiumNotice()">
+                    <span>$4</span>
+                    <small>Monthly</small>
+                </button>
+                <button onclick="premiumNotice()">
+                    <span>$16</span>
+                    <small>6 Months</small>
+                </button>
+                <button onclick="premiumNotice()">
+                    <span>$22</span>
+                    <small>Yearly</small>
+                </button>
+            </div>
+        </section>
+
+        <section id="themeSection" class="content-section hidden">
+            <div class="section-heading">
+                <h1>Theme & Voice</h1>
+                <p>Choose how your teacher responds.</p>
+            </div>
+
+            <label class="setting-row">
+                <span>Reply mode</span>
+                <select id="replyMode">
+                    <option value="text">Text</option>
+                    <option value="voice">Voice</option>
+                </select>
+            </label>
+
+            <label class="setting-row">
+                <span>Appearance</span>
+                <select id="appearance">
+                    <option value="dark">Dark</option>
+                    <option value="light">Light</option>
+                </select>
+            </label>
+
+            <button onclick="saveSettings()">Save settings</button>
+        </section>
+
+    </main>
+</div>
+
+<div id="notification" class="notification"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
