@@ -8,7 +8,10 @@ let student = null;
 const $ = id => document.getElementById(id);
 
 async function api(url, data = null, method = "POST") {
-    const options = { method, headers: {} };
+    const options = {
+        method,
+        headers: {}
+    };
 
     if (data !== null) {
         options.headers["Content-Type"] = "application/json";
@@ -27,6 +30,9 @@ async function api(url, data = null, method = "POST") {
 
 function notify(message) {
     const box = $("notification");
+
+    if (!box) return;
+
     box.textContent = message;
     box.classList.add("show");
 
@@ -55,8 +61,10 @@ async function register() {
         });
 
         student = result.name;
+
         $("categoryPage").classList.remove("hidden");
         $("authPage").classList.add("hidden");
+
     } catch (error) {
         $("authMessage").textContent = error.message;
     }
@@ -71,6 +79,7 @@ async function login() {
 
         student = result.name;
         await startApp();
+
     } catch (error) {
         $("authMessage").textContent = error.message;
     }
@@ -79,7 +88,8 @@ async function login() {
 async function logout() {
     try {
         await api("/api/logout", {});
-        location.reload();
+        window.location.reload();
+
     } catch (error) {
         notify(error.message);
     }
@@ -93,6 +103,7 @@ async function saveCategory() {
 
         notify("Your learning category has been saved.");
         await startApp();
+
     } catch (error) {
         notify(error.message);
     }
@@ -105,9 +116,12 @@ async function updateCategory() {
         });
 
         $("currentCategory").textContent = result.category;
+
         notify("Learning category updated.");
+
         await loadDashboard();
         showSection("mainSection");
+
     } catch (error) {
         notify(error.message);
     }
@@ -127,12 +141,14 @@ async function startApp() {
     }
 
     student = result.name;
+
     $("studentName").textContent = student;
     $("currentCategory").textContent = result.category;
     $("newCategory").value = result.category;
 
     await loadHistory();
     await loadDashboard();
+
     updateQuota(result.responses);
 }
 
@@ -155,6 +171,7 @@ function showSection(id) {
 
 function addMessage(message, type) {
     const bubble = document.createElement("div");
+
     bubble.className = "chat-bubble " + type;
     bubble.textContent = message;
 
@@ -178,6 +195,7 @@ async function loadHistory() {
             addMessage(chat.message, "user");
             addMessage(chat.reply, "ai");
         });
+
     } catch (error) {
         notify(error.message);
     }
@@ -192,10 +210,13 @@ async function sendMessage() {
     }
 
     const button = $("sendButton");
+
     button.disabled = true;
     button.textContent = "...";
 
-    if (message) addMessage(message, "user");
+    if (message) {
+        addMessage(message, "user");
+    }
 
     const image = selectedImage;
 
@@ -215,17 +236,20 @@ async function sendMessage() {
         });
 
         addMessage(result.reply, "ai");
+
         updateQuota(result.responses);
 
         if ($("replyMode").value === "voice") {
-            await speak(result.reply);
+            speak(result.reply);
         }
 
     } catch (error) {
         addMessage(error.message, "ai");
-        if (error.message.includes("quota")) {
+
+        if (error.message.toLowerCase().includes("quota")) {
             showSection("premiumSection");
         }
+
     } finally {
         button.disabled = false;
         button.textContent = "Send";
@@ -233,7 +257,9 @@ async function sendMessage() {
 }
 
 $("chatInput").addEventListener("keydown", event => {
-    if (event.key === "Enter") sendMessage();
+    if (event.key === "Enter") {
+        sendMessage();
+    }
 });
 
 $("imageInput").addEventListener("change", event => {
@@ -261,11 +287,15 @@ $("imageInput").addEventListener("change", event => {
     reader.readAsDataURL(file);
 });
 
-async function newChat() {
+function newChat() {
     chatGroup = "chat-" + Date.now();
+
     $("chatMessages").innerHTML = "";
+
     $("navigation").classList.add("hidden");
+
     showSection("mainSection");
+
     notify("A new chat has started.");
 }
 
@@ -281,12 +311,15 @@ async function generateManual() {
 
     try {
         const result = await api("/api/manual", { topic });
+
         $("manualOutput").textContent = result.manual;
+
         updateQuota(result.responses);
+
     } catch (error) {
         $("manualOutput").textContent = error.message;
 
-        if (error.message.includes("quota")) {
+        if (error.message.toLowerCase().includes("quota")) {
             showSection("premiumSection");
         }
     }
@@ -332,7 +365,7 @@ async function generateQuestion() {
     } catch (error) {
         $("questionText").textContent = error.message;
 
-        if (error.message.includes("quota")) {
+        if (error.message.toLowerCase().includes("quota")) {
             showSection("premiumSection");
         }
     }
@@ -351,10 +384,13 @@ async function submitAnswer() {
         });
 
         $("questionFeedback").textContent =
-            (result.correct ? "Correct! +10 points. " : "Not quite. -10 points. ") +
+            (result.correct
+                ? "Correct! +10 points. "
+                : "Not quite. -10 points. ") +
             currentQuestion.explanation;
 
         $("nextQuestion").classList.remove("hidden");
+
         await loadDashboard();
 
     } catch (error) {
@@ -370,29 +406,33 @@ async function loadDashboard() {
         $("dashPoints").textContent = result.points;
         $("dashCategory").textContent = result.category;
         $("dashAnswered").textContent = result.answered;
+
     } catch (error) {
         notify(error.message);
     }
 }
 
 function updateQuota(count) {
-    $("quotaText").textContent = Math.max(0, 15 - count) +
-        " free AI responses remaining";
+    $("quotaText").textContent =
+        Math.max(0, 15 - count) + " free AI responses remaining";
 }
 
-async function speak(text) {
-    try {
-        const result = await api("/api/voice", { text });
-
-        const audioData = "data:" + result.content_type +
-            ";base64," + result.audio;
-
-        const audio = new Audio(audioData);
-        await audio.play();
-
-    } catch (error) {
-        notify(error.message);
+function speak(text) {
+    if (!("speechSynthesis" in window)) {
+        notify("Voice is not supported by this browser.");
+        return;
     }
+
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(text);
+
+    speech.lang = "en-US";
+    speech.rate = 0.95;
+    speech.pitch = 1;
+    speech.volume = 1;
+
+    window.speechSynthesis.speak(speech);
 }
 
 function saveSettings() {
@@ -401,15 +441,25 @@ function saveSettings() {
         $("appearance").value === "light"
     );
 
-    localStorage.setItem("kawiAppearance", $("appearance").value);
-    localStorage.setItem("kawiReplyMode", $("replyMode").value);
+    localStorage.setItem(
+        "kawiAppearance",
+        $("appearance").value
+    );
+
+    localStorage.setItem(
+        "kawiReplyMode",
+        $("replyMode").value
+    );
 
     notify("Settings saved.");
 }
 
 function loadSettings() {
-    const appearance = localStorage.getItem("kawiAppearance") || "dark";
-    const replyMode = localStorage.getItem("kawiReplyMode") || "text";
+    const appearance =
+        localStorage.getItem("kawiAppearance") || "dark";
+
+    const replyMode =
+        localStorage.getItem("kawiReplyMode") || "text";
 
     $("appearance").value = appearance;
     $("replyMode").value = replyMode;
@@ -427,12 +477,14 @@ window.addEventListener("DOMContentLoaded", async () => {
 
     for (const letter of letters) {
         logo.textContent += letter;
+
         await new Promise(resolve => setTimeout(resolve, 180));
     }
 
     await new Promise(resolve => setTimeout(resolve, 2200));
 
     $("splash").classList.add("hidden");
+
     loadSettings();
 
     try {
@@ -443,6 +495,7 @@ window.addEventListener("DOMContentLoaded", async () => {
         } else {
             $("authPage").classList.remove("hidden");
         }
+
     } catch (error) {
         $("authPage").classList.remove("hidden");
         notify(error.message);
